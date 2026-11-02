@@ -12,9 +12,17 @@ contain 0.3.5, 0.3.4, 0.3.3 and 0.3.2.
 
 The [0.3.6 release](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6)
 adds explicit placement-only matching for differently wired groups and excludes
-padless graphic footprints from the component model. Its catalogue update is
-separate from the merged 0.3.5 request and requires submission, maintainer review
-and catalogue refresh. Until accepted, install its ZIP using **Install from File**.
+padless graphic footprints from the component model.
+
+The new [0.3.6 metadata update !726](https://gitlab.com/kicad/addons/metadata/-/merge_requests/726)
+was submitted on 2 November 2026, separately from the merged 0.3.5 request.
+The [merge-request validation](https://gitlab.com/MEY-26/metadata/-/pipelines/3017057925)
+and [fork validation/build](https://gitlab.com/MEY-26/metadata/-/pipelines/3017053039)
+passed for commit `d21db9b80350eb83829e26d177f7f892c0e72d2f`.
+The request is open, mergeable and has no conflicts; its only changed file is
+this package's metadata, and all four existing version objects are preserved.
+Maintainer review and catalogue refresh are still required. Until accepted,
+install the 0.3.6 ZIP using **Install from File**.
 Published 0.3.5 and older release archives are unchanged.
 
 ## Build and verify

@@ -12,9 +12,17 @@ Paket kimliği `com.github.mey-26.kicad-layout-clone`.
 
 [0.3.6 sürümü](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6),
 bağlantıları farklı gruplar için açıkça seçilen yalnız yerleşim modunu ekler;
-padsiz grafik footprintlerini komponent modelinden çıkarır. Katalog güncellemesi,
-birleştirilmiş 0.3.5 başvurusundan ayrıdır; başvuru, bakımcı incelemesi ve katalog
-yenilemesi gerekir. Kabul edilene kadar ZIP'i **Install from File** ile kur.
+padsiz grafik footprintlerini komponent modelinden çıkarır.
+
+[Yeni 0.3.6 metadata başvurusu !726](https://gitlab.com/kicad/addons/metadata/-/merge_requests/726)
+2 Kasım 2026 tarihinde, birleştirilmiş 0.3.5 başvurusundan ayrı olarak gönderildi.
+`d21db9b80350eb83829e26d177f7f892c0e72d2f` için
+[başvuru doğrulaması](https://gitlab.com/MEY-26/metadata/-/pipelines/3017057925) ve
+[fork doğrulama/paketleme](https://gitlab.com/MEY-26/metadata/-/pipelines/3017053039)
+başarılı. Başvuru açık, birleştirilebilir ve çakışmasız. Yalnız bu paketin
+metadata dosyası değişti; önceki dört sürüm kaydı aynen korundu.
+Bakımcı incelemesi ve katalog yenilemesi hâlâ gerekiyor. Kabul edilene kadar
+0.3.6 ZIP'ini **Install from File** ile kur.
 Yayımlanmış 0.3.5 ve eski sürümlerin paketleri değiştirilmedi.
 
 ## Paket ve doğrulama

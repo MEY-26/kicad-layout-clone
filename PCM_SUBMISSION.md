@@ -1,5 +1,9 @@
 # Update Layout Clone to 0.3.6
 
+Submitted as [!726](https://gitlab.com/kicad/addons/metadata/-/merge_requests/726).
+Both merge-request and fork validation/build pipelines passed. Maintainer review
+and catalogue refresh are pending.
+
 Add the 0.3.6 Windows / KiCad 10.0 IPC testing release of
 `com.github.mey-26.kicad-layout-clone`. Preserve all 0.3.5, 0.3.4, 0.3.3 and 0.3.2
 version objects unchanged; the 0.3.5 update !694 is already merged.
