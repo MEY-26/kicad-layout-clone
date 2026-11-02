@@ -144,6 +144,11 @@ class KiCadAdapter:
         if current.document.SerializeToString().hex() != self.board_key:
             raise LayoutError('Açık PCB değişti. Eklentiyi yeni kart için yeniden aç.')
         footprints = self.request('komponentleri okuma', self.board.get_footprints)
+        # Logos, text and other graphics-only footprints have no pads and may
+        # legitimately share hidden placeholder references such as G***.
+        # Keep them outside the component model, selection and group lookup;
+        # do not rename or otherwise modify their PCB objects.
+        footprints = [fp for fp in footprints if fp.definition.pads]
         objects = {fp.reference_field.text.value: fp for fp in footprints}
         if len(objects) != len(footprints):
             raise LayoutError('Kartta yinelenen referanslar var; önce numaralandırmayı düzelt.')

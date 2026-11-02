@@ -10,7 +10,7 @@ import re
 import time
 from i18n import tr
 
-VERSION = '0.3.5'
+VERSION = '0.3.6'
 
 
 class LayoutError(ValueError):
@@ -179,6 +179,22 @@ def build_graph(components, refs, anchor, shared):
     return g
 
 
+def build_placement_graph(components, refs, anchor):
+    """Match compatible packages only, without inferring electrical equivalence.
+
+    Pad numbers remain part of compatibility. Net names and connectivity do
+    not participate, so no terminal swap can be derived from this graph.
+    """
+    g = Graph()
+    for ref in sorted(refs, key=ref_key):
+        c = components[ref]
+        node = ('c', ref)
+        numbers = tuple(sorted({pin for pin, _ in c.pins}))
+        g.labels[node] = ('component', c.match_kind, ref == anchor, numbers)
+        g.edges[node] = {}
+    return g
+
+
 def refine(a, b):
     graphs = (a, b)
     labels = [(i, n, label) for i, g in enumerate(graphs) for n, label in g.labels.items()]
@@ -266,9 +282,11 @@ class Match:
     graph_a: Graph
     graph_b: Graph
     limited: bool = False
+    connectivity: bool = True
 
 
-def match_groups(components, source, target, source_anchor, target_anchor, seconds=4.0):
+def match_groups(components, source, target, source_anchor, target_anchor, seconds=4.0,
+                 *, connectivity=True):
     source, target = tuple(source), tuple(target)
     if not source or len(source) != len(target):
         raise LayoutError(f'Grup boyutları farklı: kaynak {len(source)}, hedef {len(target)} komponent.')
@@ -280,9 +298,19 @@ def match_groups(components, source, target, source_anchor, target_anchor, secon
         raise LayoutError('Referans komponentlerin türü, değeri, kılıfı ve pin sayısı aynı olmalı.')
     if Counter(components[r].match_kind for r in source) != Counter(components[r].match_kind for r in target):
         raise LayoutError('Grupların parça türleri, değerleri, kılıfları veya pin sayıları eşleşmiyor.')
-    shared = {n for r in source for _, n in components[r].pins if n} & {n for r in target for _, n in components[r].pins if n}
-    a = build_graph(components, source, source_anchor, shared)
-    b = build_graph(components, target, target_anchor, shared)
+    if connectivity:
+        shared = {n for r in source for _, n in components[r].pins if n} & {n for r in target for _, n in components[r].pins if n}
+        a = build_graph(components, source, source_anchor, shared)
+        b = build_graph(components, target, target_anchor, shared)
+    else:
+        def package_keys(refs):
+            return Counter((components[r].match_kind,
+                            tuple(sorted({pin for pin, _ in components[r].pins})))
+                           for r in refs)
+        if package_keys(source) != package_keys(target):
+            raise LayoutError('Grupların pad numaraları eşleşmiyor.')
+        a = build_placement_graph(components, source, source_anchor)
+        b = build_placement_graph(components, target, target_anchor)
     solver = Solver(a, b, seconds=seconds)
     try:
         solution = solver.solve()
@@ -307,7 +335,8 @@ def match_groups(components, source, target, source_anchor, target_anchor, secon
                 possible.append(m[1])  # Never claim an untested candidate is impossible/unique.
         candidates[ref] = tuple(sorted(possible, key=ref_key))
     return Match(source, target, source_anchor, target_anchor, candidates,
-                 {r: solution['c', r][1] for r in source}, a, b, limited)
+                 {r: solution['c', r][1] for r in source}, a, b, limited,
+                 connectivity=connectivity)
 
 
 def validate_mapping(match, mapping):
@@ -352,6 +381,8 @@ def plan_placement(components, match, mapping, mirror='none', extra_angle=0.0):
 
     Two-terminal R/nonpolar C pin swaps are compensated by 180 degrees so
     electrically equivalent terminals land in the corresponding positions.
+    Explicit placement-only matching copies source orientations without
+    deriving terminal swaps from the different target connections.
     Groups can mix front/back footprints; each target takes the matched
     source's board side. The adapter flips target geometry before placement.
     The destination anchor's position is invariant; optional extra rotation
@@ -363,7 +394,7 @@ def plan_placement(components, match, mapping, mirror='none', extra_angle=0.0):
     sa = components[match.source_anchor]
     ta = components[match.target_anchor]
     anchor_swap = False
-    if sa.nonpolar or sa.kelvin_pairs:
+    if match.connectivity and (sa.nonpolar or sa.kelvin_pairs):
         first = sorted({p for p, _ in sa.pins})[0]
         anchor_swap = solution[match.graph_a.pin_nets[sa.ref, first]] != match.graph_b.pin_nets[ta.ref, first]
     frame = ta.angle + extra_angle + (180 if anchor_swap else 0)
@@ -379,7 +410,8 @@ def plan_placement(components, match, mapping, mirror='none', extra_angle=0.0):
             x = -x
         x, y = rotate(x, y, frame)
         swap = False
-        if (source.nonpolar or source.kelvin_pairs) and sr != match.source_anchor:
+        if (match.connectivity and (source.nonpolar or source.kelvin_pairs)
+                and sr != match.source_anchor):
             pins = sorted({p for p, _ in source.pins})
             expected = solution[match.graph_a.pin_nets[sr, pins[0]]]
             swap = expected != match.graph_b.pin_nets[target.ref, pins[0]]

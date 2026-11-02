@@ -1,57 +1,45 @@
-# Resmi KiCad PCM yayını
+# Resmî KiCad PCM yayını
 
 Paket kimliği `com.github.mey-26.kicad-layout-clone`.
-0.3.5, Windows / KiCad 10.0 IPC test sürümüdür.
+0.3.6, Windows / KiCad 10.0 IPC test sürümüdür.
 
-## 16 Ekim 2026 tarihindeki katalog durumu
+## 2 Kasım 2026 tarihinde doğrulanan katalog durumu
 
-Resmi [PCM kataloğunda](https://repository.kicad.org/repository.json) şu anda
-0.3.3 ve 0.3.2 bulunuyor. [0.3.3 güncellemesi !692](https://gitlab.com/kicad/addons/metadata/-/merge_requests/692)
-13 Ekim'de birleştirildi; katalog 14 Ekim'de yenilendi.
+0.3.5, resmî [PCM kataloğunda](https://repository.kicad.org/repository.json) yayımlandı.
+[0.3.5 metadata başvurusu !694](https://gitlab.com/kicad/addons/metadata/-/merge_requests/694)
+26 Ekim 2026 tarihinde birleştirildi. Resmî metadata ve oluşturulan katalogda
+0.3.5, 0.3.4, 0.3.3 ve 0.3.2 bulunuyor.
 
-[0.3.5 GitHub sürümü](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.5)
-yayımlandı. Aynı numaralı no-connect padlerin kartın okunmasını engellemesi,
-yalnız bellekteki eşleştirme modeli düzeltilerek giderildi. Gerçek PCB ağları
-ve padleri değiştirilmez. 0.3.4'teki otomatik 3B model aktarımı korunur;
-yayımlanmış 0.3.4 ve önceki paketler değiştirilmedi.
+[0.3.6 sürümü](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6),
+bağlantıları farklı gruplar için açıkça seçilen yalnız yerleşim modunu ekler;
+padsiz grafik footprintlerini komponent modelinden çıkarır. Katalog güncellemesi,
+birleştirilmiş 0.3.5 başvurusundan ayrıdır; başvuru, bakımcı incelemesi ve katalog
+yenilemesi gerekir. Kabul edilene kadar ZIP'i **Install from File** ile kur.
+Yayımlanmış 0.3.5 ve eski sürümlerin paketleri değiştirilmedi.
 
-İnceleme bekleyen mevcut [metadata güncellemesi !694](https://gitlab.com/kicad/addons/metadata/-/merge_requests/694),
-0.3.4, 0.3.3 ve 0.3.2 kayıtları korunarak 0.3.5'i de içerecek şekilde
-güncellendi. Commit edilen metadata, yerelde doğrulanan içerikle aynı.
-[0.3.5 GitLab CI testleri](https://gitlab.com/MEY-26/metadata/-/pipelines/2954321701)
-ve [GitHub kaynak kod testleri](https://github.com/MEY-26/kicad-layout-clone/actions/runs/38874320301)
-geçti. Başvuru açık, birleştirilebilir ve çakışmasız; bakım ekibinin incelemesi
-ve katalog yenilemesi gerekiyor. Beklerken ZIP, PCM'nin **Install from File** seçeneğiyle
-kurulabilir. Varsayılan katalogdan arayüz üzerinden kurulum henüz doğrulanmadı.
+## Paket ve doğrulama
 
-## Paketleme ve doğrulama
+Depo kökünde `python build_pcm.py` çalıştır. Çıktılar:
+`dist/Layout_Clone-0.3.6-pcm.zip`, `dist/SHA256SUMS.txt` ve
+`dist/submission/packages/com.github.mey-26.kicad-layout-clone/` altında metadata/ikon.
+ZIP metadatası tek sürüm içerir, indirme alanı içermez ve `runtime: ipc` bildirir.
+Katalog başvurusunda önceki dört sürüm aynen korunmalıdır.
 
-Depo kökünde `python build_pcm.py` çalıştır. `dist/Layout_Clone-0.3.5-pcm.zip`,
-`dist/SHA256SUMS.txt` ve `dist/submission/packages/com.github.mey-26.kicad-layout-clone/`
-altında metadata/simge oluşur. ZIP metadata'sı yalnız bir sürüm içerir; indirme
-alanları içermez ve `runtime: ipc` bildirir. Katalog başvurusunda önceki sürüm
-kayıtları korunur.
-
-Herkese açık 0.3.5 ZIP paketi oturum açılmadan indirilerek doğrulandı:
-
-- SHA-256: `53918e901a16413650f06f85a3c8f92495dec617494093518843c19cce7de74f`
-- İndirme boyutu: 69.780 bayt; kurulum boyutu: 197.179 bayt.
-- Resmi yerel PCM paket ve simge doğrulayıcıları geçti.
-
-Yayımlanmış ZIP değişmez; içerik değişikliği için yeni sürüm çıkarılır.
+0.3.6 ZIP SHA-256:
+`6b6c9c64235e0bc7f9f64aec8d743f9728a45f685219e25f5f0a257368091c34`.
+İndirme boyutu 71.930 bayt, kurulum boyutu 206.010 bayttır.
+Yayımlanan paketler değişmez; içerik değişikliği yeni sürüm gerektirir.
 
 ## Test kapsamı
 
-10 yeni aktarım katmanı regresyonu dahil 60 açık kaynak/paket testi geçti.
-Windows geliştirme kontrollerinde mevcut 124 test ve 10 yeni odaklı test geçti.
-Aynı 10 regresyon, sürüm ZIP'inden çıkarılan kod üzerinde de geçti. Açık test
-verileri sentetiktir; kullanıcı PCB veya şema verisi içermez.
+76 açık kaynak testi geçti; haricî örneği bulunmayan isteğe bağlı bağımsız KiCad
+C++ yüz çevirme kontrolü atlandı. Windows geliştirme kontrollerinde 153 test
+geçti, aynı isteğe bağlı kontrol atlandı. Açık depodaki örnekler sentetiktir;
+kullanıcı PCB veya şeması bulunmaz.
 
-Tekrarlanan bağlantısız gövde padleri, gerçek yinelenen pin/ağ çakışmaları,
-no-connect işareti olmayan ağ adları, bağlı/bağlantısız pad karışımı, farklı
-açık pinlerin ayrı tutulması ve gerçek IPC pad verilerinin korunması sınandı.
-Mevcut yerleşim, geometri/model aktarımı, dil ve işlem testleri de korunur.
-
-Bu salt okuma düzeltmesi için yeni canlı IPC veya yerel Undo/Redo testi
-yapılmadı. PCB düzenleyicisi meşgulken canlı kart yükleme doğrulanamadı.
-Linux/macOS çalışma zamanı doğrulanmadı.
+Varsayılan bağlantı kontrolü, açıkça seçilen yalnız yerleşim modu, tam pad
+numaraları, belirsiz parçalar, ağlardan uç dönüşü çıkarılmaması, mod değişiminde
+önizlemenin iptali, iki dilde arayüz, pad ağlarının korunması, padsiz yinelenen
+grafik referansları ve bağlantısız pad düzeltmesi sınandı. Gerçek reset/boot
+grubu salt okunur önizlendi; kullanıcı yerel iş akışının çalıştığını onayladı.
+Yeni canlı yerel Undo/Redo testi yapılmadı. Linux/macOS çalışma zamanı doğrulanmadı.

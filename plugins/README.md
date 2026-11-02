@@ -8,7 +8,7 @@ groups. Parts are matched using footprint identity, value and pad connectivity.
 Positions and orientations are transferred relative to an anchor, even when
 reference numbers and local net names differ.
 
-**0.3.5 · MIT · English and Turkish · KiCad IPC API**
+**0.3.6 · MIT · English and Turkish · KiCad IPC API**
 
 Two separate tabs: **Placement** copies positions/angles; **Footprint Edits**
 copies project-local pad geometry and footprint graphics, and automatically
@@ -17,10 +17,16 @@ identity and nets. See [Footprint Edits usage and scope](FOOTPRINT_EDITS.md).
 
 [Türkçe](README.tr.md) · [Releases](https://github.com/MEY-26/kicad-layout-clone/releases) · [Issues](https://github.com/MEY-26/kicad-layout-clone/issues)
 
-![Footprint Edits in English](https://raw.githubusercontent.com/MEY-26/kicad-layout-clone/main/docs/layout-clone-0.3.4-footprint-edits-en.png)
+![Footprint Edits in English](docs/layout-clone-0.3.4-footprint-edits-en.png)
 
 ## Features
 
+- Ignore padless logo, text and graphics-only footprints when reading component
+  references. Shared hidden placeholders such as `G***` no longer block the
+  board; duplicate references on pad-bearing components are still rejected.
+- Choose **Placement only (skip connectivity matching)** for similar groups with
+  different connections. Type, value, footprint and exact pad numbers still
+  need to match; default connectivity matching remains available.
 - Read footprints with repeated no-connect pad numbers, such as USB-C shield
   pads, without treating KiCad's separate automatic unconnected net names as
   conflicting connections. Real conflicting nets are still rejected.
@@ -48,8 +54,8 @@ This community release targets **Windows and KiCad 10.0**. Tested with KiCad
 **10.0.5**, Python 3.11, `kicad-python==0.7.1` and `wxPython==4.2.2`.
 Linux/macOS have not been verified and are excluded from the PCM platform list.
 
-Download `Layout_Clone-0.3.5-pcm.zip` from the
-[0.3.5 release page](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.5).
+Download `Layout_Clone-0.3.6-pcm.zip` from the
+[0.3.6 release page](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6).
 To build from source, run `python build_pcm.py`; the archive is written to `dist/`.
 
 1. Obtain the PCM ZIP for the version you want to install.
@@ -61,8 +67,9 @@ To build from source, run `python build_pcm.py`; the archive is written to `dist
 4. Open or reopen the PCB Editor and launch **Layout Clone** from its toolbar
    or plugin menu.
 
-Versions 0.3.3 and 0.3.2 are accepted and listed in the official PCM catalogue.
-Versions 0.3.4 and 0.3.5 await metadata review and a catalogue refresh. See
+Version 0.3.5 is available in the official KiCad PCM catalogue. Version 0.3.6
+has a separate catalogue update; its acceptance and catalogue refresh are pending.
+Install the 0.3.6 ZIP from the release page while waiting. See
 [publication status](https://github.com/MEY-26/kicad-layout-clone/blob/main/PUBLISHING.md).
 
 If upgrading from the manually installed `com.sharkesc.layout-clone` build,
@@ -79,8 +86,8 @@ to avoid duplicate toolbar entries. The community package identifier is
    are possible, choose the corresponding anchor and add the group manually.
    Repeat for more targets.
 3. Click **3 · Match and preview**. Inspect each target tab. Ambiguous rows
-   need a choice; the valid-proposal button can assign interchangeable parts
-   consistently with the entire circuit.
+   need a choice; the valid-proposal button assigns interchangeable parts
+   consistently with the selected matching mode.
 4. Click **4 · Apply to all targets**. Inspect placement, run DRC, and save
    when satisfied. Use the PCB Editor's **Ctrl+Z** to undo placement.
 
@@ -94,6 +101,18 @@ target list. They do not delete footprints or undo an applied placement.
 The language selector is in the upper-right corner.
 
 ## Placement rotation and matching
+
+For groups with different electrical connections, such as reset and boot button
+groups, enable **Placement settings → Placement only (skip connectivity
+matching)** before creating the preview. Type, value, footprint and exact pad
+numbers must still match. Identical interchangeable parts require an explicit
+target choice or a reviewed proposal.
+
+Placement-only mode copies positions, orientations and matched board sides. It
+does not infer 180° terminal swaps from nets or verify electrical equivalence.
+Target pad nets, references and schematic connections are preserved. Changing
+the matching mode clears the old preview and requires a new one. Leave this
+option off for the default connectivity matching.
 
 At **0° additional rotation**, the target anchor keeps its position and angle.
 Additional rotation rotates the group around the target anchor's centre.
@@ -109,8 +128,8 @@ changes, the target's own pads, paste/mask, graphics and text are reflected and
 converted to the opposite layers before applying position/angle. Identity, pad
 nets, custom fields and 3D models are retained. The preview's Side column shows
 changes such as F → B. Angles use the same board-view rotation as before.
-Local net names may differ; shared nets and complete pad
-connectivity must remain consistent. Reversed terminals of supported non-polar
+In the default connectivity mode, local net names may differ; shared nets and
+complete pad connectivity must remain consistent. Reversed terminals of supported non-polar
 two-pin parts receive a compensating 180° rotation. Supported four-terminal
 Kelvin shunts retain paired sense and power ends.
 

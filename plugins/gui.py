@@ -248,7 +248,10 @@ class TargetPage(wx.Panel):
         text_style(self.note, color=COLORS['muted'])
         self.note.Wrap(max(320, self.GetClientSize().width-20))
         self.fill_button = ActionButton(self, 'Eşdeğer parçalar için geçerli öneriyi kullan', self.use_suggestion, 'accent')
-        self.fill_button.SetToolTip('Elektriksel olarak ayırt edilemeyen parçalar için bağlantılarla tutarlı bir eşleştirme seçer. Satırları uygulamadan önce kontrol edebilirsin.')
+        self.fill_button.SetToolTip(
+            'Elektriksel olarak ayırt edilemeyen parçalar için bağlantılarla tutarlı bir eşleştirme seçer. Satırları uygulamadan önce kontrol edebilirsin.'
+            if match.connectivity else
+            'Tür, değer, kılıf ve pad numaralarına göre bir eşleştirme önerir. Bağlantılar karşılaştırılmaz; hedef satırlarını kontrol et.')
         self.fill_button.Show(any(len(options) > 1 for options in match.candidates.values()))
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.note, 0, wx.ALL, 7)
@@ -280,6 +283,8 @@ class TargetPage(wx.Panel):
             poses = plan_placement(self.components, self.target.match, mapping, self.mirror, self.rotation)
             self.poses = poses
             self.note_text = f'{len(poses)} komponent eşleşti. Çizim merkezleri ve açıları gösterir; pad/courtyard çakışma kontrolü değildir.'
+            if not self.target.match.connectivity:
+                self.note_text = f'{len(poses)} komponent yalnız yerleşim için eşleşti. Bağlantılar eşleştirilmedi; hedef pad ağları korunur. Çizim merkezleri ve açıları gösterir; çakışma kontrolü değildir.'
             set_text(self.note, self.note_text)
             by_source = {p.source_ref: p for p in poses}
             for row in range(self.grid.GetNumberRows()):
@@ -288,7 +293,8 @@ class TargetPage(wx.Panel):
                 face = p.side if old_side == p.side else f'{old_side} → {p.side}'
                 for col, value in ((4, f'{p.x:.4f}'), (5, f'{p.y:.4f}'), (6, f'{p.angle:.1f}°'), (7, face)):
                     self.grid.SetCellValue(row, col, value)
-                self.grid.SetCellValue(row, 3, tr('Uçlar +180°' if p.pin_swap else 'Doğrulandı'))
+                self.grid.SetCellValue(row, 3, tr('Yalnız yerleşim' if not self.target.match.connectivity else
+                                                'Uçlar +180°' if p.pin_swap else 'Doğrulandı'))
             self.plot_sizer.Add(Plot(self.plot_container, self.components, poses, self.target.anchor), 1, wx.EXPAND)
         except LayoutError as error:
             self.poses = None
@@ -437,7 +443,7 @@ class MainFrame(wx.Frame):
         self.left_panel.SetupScrolling(scroll_x=False)
         outer.Add(self.left_panel, 0, wx.EXPAND | wx.TOP | wx.BOTTOM | wx.LEFT, 8)
         right = wx.BoxSizer(wx.VERTICAL)
-        toolbar, toolbar_body = self.card(self.placement_panel, '↻', 'Dönüş ayarları', None)
+        toolbar, toolbar_body = self.card(self.placement_panel, '↻', 'Yerleşim ayarları', None)
         options = wx.BoxSizer(wx.HORIZONTAL)
         options.Add(self.label(toolbar, 'Ek dönüş'), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.rotation = wx.SpinCtrlDouble(toolbar, min=-360, max=360, inc=90, initial=0, size=(90, -1))
@@ -446,6 +452,16 @@ class MainFrame(wx.Frame):
         self.mirror.SetSelection(0)
         options.Add(self.mirror, 1, wx.EXPAND)
         toolbar_body.Add(options, 0, wx.EXPAND | wx.ALL, 5)
+        self.placement_only = wx.CheckBox(toolbar, label='Yalnız yerleşim (bağlantıları eşleştirme)')
+        self.placement_only.SetBackgroundColour(COLORS['card'])
+        text_style(self.placement_only)
+        self.placement_only.SetToolTip('Tür, değer, kılıf ve pad numaraları aynı olmalı. Konum, açı ve kart yüzü kopyalanır; ağlar değiştirilmez.')
+        toolbar_body.Add(self.placement_only, 0, wx.EXPAND | wx.ALL, 5)
+        self.placement_note = self.label(toolbar, 'Bağlantı eşdeğerliği doğrulanmaz. Eşleşen parçaları ve önizlemeyi kontrol et.')
+        self.placement_note.SetForegroundColour(COLORS['danger'])
+        self.placement_note.Wrap(650)
+        self.placement_note.Hide()
+        toolbar_body.Add(self.placement_note, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
         self.info_text = '0°: hedef referans yerinde kalır. Her hedef, eşleşen kaynağın ön/arka yüzüne alınır. Ayna yalnız merkezleri yansıtır.'
         self.info = self.label(toolbar, self.info_text)
         self.info.Wrap(700)
@@ -499,6 +515,7 @@ class MainFrame(wx.Frame):
         self.rotation.Bind(wx.EVT_SPINCTRLDOUBLE, self.invalidate)
         self.rotation.Bind(wx.EVT_TEXT, self.invalidate)
         self.mirror.Bind(wx.EVT_CHOICE, self.invalidate)
+        self.placement_only.Bind(wx.EVT_CHECKBOX, self.matching_mode_changed)
         self.Bind(wx.EVT_SIZE, self.on_size)
         self.Layout()
         self.Centre()
@@ -598,6 +615,7 @@ class MainFrame(wx.Frame):
         if hasattr(self, 'info'):
             set_text(self.info, self.info_text)
             self.info.Wrap(max(360, self.panel.GetClientSize().width-375))
+            self.placement_note.Wrap(max(300, self.panel.GetClientSize().width-425))
             self.panel.Layout()
         event.Skip()
 
@@ -764,6 +782,23 @@ class MainFrame(wx.Frame):
         if event is not None:
             event.Skip()
 
+    def matching_mode_changed(self, event=None):
+        # A mapping from one mode must never remain applicable in the other.
+        for target in self.targets:
+            target.match = None
+            target.mapping.clear()
+        self.pages.clear()
+        self.notebook.DeleteAllPages()
+        self.show_preview()
+        self.placement_note.Show(self.placement_only.GetValue())
+        self.placement_note.GetParent().Layout()
+        self.panel.Layout()
+        self.invalidate()
+        for row in range(len(self.targets)):
+            self.set_queue_status(row, 'Önizleme gerekli')
+        if event is not None:
+            event.Skip()
+
     def capture(self, target=False, add_selected=False):
         def done(snapshot):
             self.snapshot = snapshot
@@ -849,7 +884,8 @@ class MainFrame(wx.Frame):
                 if Counter(cs[r].match_kind for r in refs) != kinds:
                     raise LayoutError('Kaynakla aynı parça sayısı ve türlerinde güvenilir bir hedef '
                                       'önerilemedi. PCB’de hedef parçalarını seçip 2. düğmeye bas.')
-                match_groups(cs, source, refs, self.source_anchor.GetValue(), anchor)
+                match_groups(cs, source, refs, self.source_anchor.GetValue(), anchor,
+                             connectivity=not self.placement_only.GetValue())
                 self.target_group.SetValue(', '.join(refs))
                 self.set_status(f'{len(refs)} parçalık hedef önerildi; listeyi kontrol edip ekle.')
             except Exception as error:
@@ -931,6 +967,7 @@ class MainFrame(wx.Frame):
             targets = [Target(t.anchor, t.refs, mapping=dict(t.mapping)) for t in self.targets]
             mirror = ('none', 'x', 'y')[self.mirror.GetSelection()]
             rotation = self.rotation.GetValue()
+            connectivity = not self.placement_only.GetValue()
             self.invalidate()
             def work():
                 snapshot = self.adapter.snapshot()
@@ -939,7 +976,8 @@ class MainFrame(wx.Frame):
                 for t in targets:
                     if set(t.refs)-set(snapshot.components):
                         raise LayoutError('Hedef grubundaki bazı komponentler kartta yok.')
-                    t.match = match_groups(snapshot.components, refs, t.refs, source_anchor, t.anchor)
+                    t.match = match_groups(snapshot.components, refs, t.refs, source_anchor, t.anchor,
+                                           connectivity=connectivity)
                     t.mapping = {r: v for r, v in t.mapping.items() if r in t.match.candidates and v in t.match.candidates[r]}
                 return snapshot, targets
             def done(result):
@@ -954,16 +992,20 @@ class MainFrame(wx.Frame):
                     self.set_queue_status(i, 'Eşleştirme hazır')
                 self.show_preview()
                 self.preview_stamp = snapshot.stamp
-                self.set_status('Önizleme hazır. Sarı eşleşmeleri seç veya elektriksel olarak geçerli öneriyi kullan.')
+                self.set_status('Önizleme hazır. Sarı eşleşmeleri seç veya elektriksel olarak geçerli öneriyi kullan.'
+                                if connectivity else
+                                'Yalnız yerleşim önizlemesi hazır. Bağlantılar eşleştirilmedi; konumları ve açıları kontrol et.')
                 self.update_apply()
-            self.task('Bağlantı yapıları eşleştiriliyor…', work, done)
+            self.task('Bağlantı yapıları eşleştiriliyor…' if connectivity else
+                      'Yerleşim için parçalar eşleştiriliyor…', work, done)
         except Exception as error:
             self.error(error)
 
     def update_apply(self):
         ready = (not self.working and self.preview_stamp is not None and bool(self.pages)
                  and not getattr(self.adapter, 'needs_restart', False)
-                 and len(self.pages) == len(self.targets) and all(p.poses is not None for p in self.pages))
+                  and len(self.pages) == len(self.targets) and all(p.poses is not None for p in self.pages)
+                  and all(p.target.match.connectivity == (not self.placement_only.GetValue()) for p in self.pages))
         self.apply_button.Enable(ready)
         self.preview_button.Enable(bool(self.targets) and not self.working)
         if self.working:
@@ -978,7 +1020,8 @@ class MainFrame(wx.Frame):
             set_text(self.stage_note, 'Kaynak ve hedef gruplarını seç.')
 
     def apply(self, event):
-        if self.preview_stamp is None or not all(p.poses is not None for p in self.pages):
+        if (self.preview_stamp is None or not all(p.poses is not None for p in self.pages)
+                or any(p.target.match.connectivity != (not self.placement_only.GetValue()) for p in self.pages)):
             self.error(LayoutError('Önce geçerli bir önizleme oluştur.'))
             return
         poses = [pose for page in self.pages for pose in page.poses]

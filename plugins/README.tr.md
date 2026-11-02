@@ -8,7 +8,7 @@ seçersin. Parçalar kılıf, değer ve pad bağlantılarıyla eşleştirilir. K
 yönler referans komponente göre aktarılır; referans numaraları ve yerel ağ
 adları farklı olabilir.
 
-**0.3.5 sürümü · MIT · İngilizce ve Türkçe · KiCad IPC API**
+**0.3.6 sürümü · MIT · İngilizce ve Türkçe · KiCad IPC API**
 
 İki ayrı sekme bulunur: **Yerleşim** konum/açı kopyalar;
 **Footprint Düzenlemeleri** hedefin konumunu, kimliğini ve ağlarını koruyarak
@@ -18,10 +18,16 @@ dönüşüm ayarları da otomatik aktarılır.
 
 [English](README.md) · [Sürümler](https://github.com/MEY-26/kicad-layout-clone/releases) · [Hata bildir](https://github.com/MEY-26/kicad-layout-clone/issues)
 
-![Footprint Düzenlemeleri — İngilizce arayüz](https://raw.githubusercontent.com/MEY-26/kicad-layout-clone/main/docs/layout-clone-0.3.4-footprint-edits-en.png)
+![Footprint Düzenlemeleri — İngilizce arayüz](docs/layout-clone-0.3.4-footprint-edits-en.png)
 
 ## Özellikler
 
+- Padsiz logo, metin ve yalnız çizim içeren footprint'ler komponent referansı
+  kontrolüne katılmaz. `G***` gibi ortak gizli referanslar kartın okunmasını
+  engellemez; padli komponentlerde yinelenen referanslar reddedilmeye devam eder.
+- Bağlantıları farklı benzer gruplarda **Yalnız yerleşim (bağlantıları
+  eşleştirme)** seçilebilir. Tür, değer, kılıf ve tam pad numaraları aynı olmalı;
+  varsayılan bağlantı eşleştirmesi korunur.
 - USB-C gövde padleri gibi aynı numaralı no-connect padleri olan footprint'ler
   okunabilir. KiCad'in ayrı otomatik bağlantısız ağ adları gerçek bağlantı
   çakışması sayılmaz; gerçekten farklı ağlara bağlı yinelenen padler reddedilir.
@@ -50,8 +56,8 @@ Bu topluluk sürümü **Windows ve KiCad 10.0** içindir. KiCad **10.0.5**,
 Python 3.11, `kicad-python==0.7.1` ve `wxPython==4.2.2` ile sınandı.
 Linux/macOS doğrulanmadığından PCM platform listesinde bulunmuyor.
 
-`Layout_Clone-0.3.5-pcm.zip` paketini
-[0.3.5 sürüm sayfasından](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.5) indir.
+`Layout_Clone-0.3.6-pcm.zip` paketini
+[0.3.6 sürüm sayfasından](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6) indir.
 Kaynak koddan paket oluşturmak için `python build_pcm.py` çalıştır; ZIP `dist/` klasörüne yazılır.
 
 1. Kuracağın sürümün PCM ZIP paketini edin.
@@ -63,8 +69,9 @@ Kaynak koddan paket oluşturmak için `python build_pcm.py` çalıştır; ZIP `d
 4. PCB düzenleyicisini aç veya yeniden aç; araç çubuğundan ya da eklenti
    menüsünden **Layout Clone** eklentisini başlat.
 
-0.3.3 ve 0.3.2 kabul edildi ve resmi PCM kataloğunda listeleniyor. 0.3.4 ve
-0.3.5, metadata incelemesini ve katalog yenilemesini bekliyor.
+0.3.5, resmi KiCad PCM kataloğunda yayımlandı. 0.3.6 için ayrı katalog
+güncellemesinin kabulü ve katalog yenilemesi bekleniyor. Bu sırada sürüm
+sayfasındaki 0.3.6 ZIP paketini dosyadan kurabilirsin.
 [Yayın durumuna bak](https://github.com/MEY-26/kicad-layout-clone/blob/main/PUBLISHING.tr.md).
 
 Önceki elle kurulan `com.sharkesc.layout-clone` sürümünden geçiyorsan PCM
@@ -81,7 +88,7 @@ düğmesi oluşmaz. Topluluk paketinin kimliği
    referans varsa karşılığını seçip grubu elle ekle. Diğer hedefler için tekrarla.
 3. **3 · Eşleştir ve önizle** düğmesine bas. Her hedef sekmesini kontrol et.
    Belirsiz satırlarda seçim gerekir; geçerli öneri düğmesi eşdeğer parçaları
-   bütün devrenin bağlantılarıyla tutarlı biçimde eşleştirebilir.
+   seçilen eşleştirme moduna göre tutarlı biçimde eşleştirebilir.
 4. **4 · Tüm hedeflere uygula** düğmesine bas. Yerleşimi kontrol et, DRC
    çalıştır ve uygun olduğunda kaydet. PCB'de **Ctrl+Z** ile geri alınabilir.
 
@@ -95,6 +102,17 @@ listesini düzenler. Komponent silmez veya uygulanmış yerleşimi geri almaz.
 Dil seçimi sağ üst köşededir.
 
 ## Dönüş ve eşleştirme
+
+Reset ve boot butonları gibi bağlantıları farklı gruplarda önizlemeden önce
+**Yerleşim ayarları → Yalnız yerleşim (bağlantıları eşleştirme)** seçeneğini aç.
+Tür, değer, kılıf ve tam pad numaraları aynı olmalıdır. Birbirinin yerine
+geçebilen aynı parçalar için hedefi açıkça seç veya öneriyi kontrol et.
+
+Bu mod konumları, açıları ve eşleşen kart yüzlerini kopyalar. Ağlardan 180° uç
+dönüşü çıkarmaz ve elektriksel eşdeğerlik doğrulamaz. Hedef pad ağları,
+referanslar ve şema bağlantıları korunur. Mod değişince eski önizleme temizlenir;
+yeniden önizleme gerekir. Varsayılan bağlantı eşleştirmesi için seçeneği kapalı
+bırak.
 
 Ek dönüş **0°** iken hedef referans konumunu ve açısını korur. Ek dönüş, grubu
 hedef referansın merkezi etrafında döndürür. Yansıtma yalnız **merkezleri**,
@@ -110,8 +128,8 @@ kendi padleri, pasta/maske açıklıkları, çizimleri ve yazıları yansıtıl�
 katmanlara dönüştürülür; ardından konum/açı uygulanır. Kimlik, pad ağları,
 özel alanlar ve 3D modeller korunur. Önizlemenin Yüz sütununda F → B gibi
 değişiklikler gösterilir. Açılar önceki gibi kartın üstten görünümüne göre
-aktarılır. Yerel ağ
-adları farklı olabilir; ortak ağlar ve tüm pad bağlantıları tutarlı kalmalıdır.
+aktarılır. Varsayılan bağlantı modunda yerel ağ adları farklı olabilir;
+ortak ağlar ve tüm pad bağlantıları tutarlı kalmalıdır.
 Desteklenen kutupsuz iki uçlu parçalarda ters terminal eşleşmesi 180° dönüşle
 karşılanır. Desteklenen dört uçlu Kelvin şöntlerinde ölçüm ve güç uç çiftleri
 birlikte değerlendirilir.

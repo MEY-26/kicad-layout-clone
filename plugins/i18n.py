@@ -12,6 +12,21 @@ import re
 from string import Formatter
 
 MESSAGES = {
+    'Yerleşim ayarları': 'Placement settings',
+    'Yalnız yerleşim (bağlantıları eşleştirme)': 'Placement only (skip connectivity matching)',
+    'Yalnız yerleşim': 'Placement only',
+    'Tür, değer, kılıf ve pad numaraları aynı olmalı. Konum, açı ve kart yüzü kopyalanır; ağlar değiştirilmez.':
+        'Type, value, footprint and pad numbers must match. Position, angle and board side are copied; nets are preserved.',
+    'Bağlantı eşdeğerliği doğrulanmaz. Eşleşen parçaları ve önizlemeyi kontrol et.':
+        'Electrical equivalence is not checked. Review the matched parts and preview.',
+    'Tür, değer, kılıf ve pad numaralarına göre bir eşleştirme önerir. Bağlantılar karşılaştırılmaz; hedef satırlarını kontrol et.':
+        'Suggest a mapping by type, value, footprint and pad numbers. Connectivity is not compared; review the target rows.',
+    '{n} komponent yalnız yerleşim için eşleşti. Bağlantılar eşleştirilmedi; hedef pad ağları korunur. Çizim merkezleri ve açıları gösterir; çakışma kontrolü değildir.':
+        '{n} footprints matched for placement only. Connectivity was not matched; target pad nets are preserved. The drawing shows centres and angles; it is not a collision check.',
+    'Yalnız yerleşim önizlemesi hazır. Bağlantılar eşleştirilmedi; konumları ve açıları kontrol et.':
+        'Placement-only preview is ready. Connectivity was not matched; review positions and angles.',
+    'Yerleşim için parçalar eşleştiriliyor…': 'Matching parts for placement…',
+    'Grupların pad numaraları eşleşmiyor.': 'The groups have incompatible pad numbers.',
     'Yerel geometri karşı yüz için yansıtıldı; hedefin yüzü ve açısı korundu.':
         'Local geometry mirrored for the opposite side; target side and angle preserved.',
     'bakır katman sayısını okuma': 'reading copper layer count',
