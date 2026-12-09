@@ -21,8 +21,8 @@ archives remain unchanged.
 
 Download `Layout_Clone-0.3.6-pcm.zip` and use **KiCad Plugin and Content Manager
 → Install from File…**. Close and relaunch the plugin window after updating.
-Version 0.3.5 is available in the official catalogue; 0.3.6 catalogue acceptance
-and refresh are separate and pending. Windows / KiCad 10.0 / IPC testing release.
+Version 0.3.6 is available in the official KiCad PCM catalogue.
+Windows / KiCad 10.0 / IPC testing release.
 
 ## Türkçe
 
@@ -44,6 +44,6 @@ Yeni canlı yerel Undo/Redo testi yapılmadı. Yayımlanmış 0.3.5 ve eski pake
 değiştirilmedi.
 
 `Layout_Clone-0.3.6-pcm.zip` paketini **Plugin and Content Manager → Install from
-File…** ile kur; eklenti penceresini kapatıp yeniden aç. 0.3.5 resmi katalogda
-yayımlandı; 0.3.6'nın katalog kabulü ve yenilenmesi ayrı süreç olarak bekleniyor.
+File…** ile kurabilir veya 0.3.6 sürümünü doğrudan resmî KiCad PCM kataloğundan
+seçebilirsin. Güncellemeden sonra eklenti penceresini yeniden aç.
 Windows / KiCad 10.0 IPC test sürümüdür.

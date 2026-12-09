@@ -69,9 +69,8 @@ Kaynak koddan paket oluşturmak için `python build_pcm.py` çalıştır; ZIP `d
 4. PCB düzenleyicisini aç veya yeniden aç; araç çubuğundan ya da eklenti
    menüsünden **Layout Clone** eklentisini başlat.
 
-0.3.5, resmi KiCad PCM kataloğunda yayımlandı. 0.3.6 için ayrı katalog
-güncellemesinin kabulü ve katalog yenilemesi bekleniyor. Bu sırada sürüm
-sayfasındaki 0.3.6 ZIP paketini dosyadan kurabilirsin.
+**Layout Clone 0.3.6**'yı resmî KiCad PCM kataloğundan doğrudan kurabilirsin.
+Çevrimdışı kurulum için sürüm sayfasındaki ZIP kullanılabilir.
 [Yayın durumuna bak](https://github.com/MEY-26/kicad-layout-clone/blob/main/PUBLISHING.tr.md).
 
 Önceki elle kurulan `com.sharkesc.layout-clone` sürümünden geçiyorsan PCM

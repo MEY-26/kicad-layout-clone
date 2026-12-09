@@ -3,27 +3,13 @@
 The package identifier is `com.github.mey-26.kicad-layout-clone`.
 Version 0.3.6 is a Windows / KiCad 10.0 IPC testing release.
 
-## Catalogue status checked on 2 November 2026
+## Catalogue status checked on 9 December 2026
 
-Version 0.3.5 is published in the official [PCM catalogue](https://repository.kicad.org/repository.json).
-The [0.3.5 metadata update !694](https://gitlab.com/kicad/addons/metadata/-/merge_requests/694)
-was merged on 26 October 2026. Upstream metadata and the generated catalogue
-contain 0.3.5, 0.3.4, 0.3.3 and 0.3.2.
-
-The [0.3.6 release](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6)
-adds explicit placement-only matching for differently wired groups and excludes
-padless graphic footprints from the component model.
-
-The new [0.3.6 metadata update !726](https://gitlab.com/kicad/addons/metadata/-/merge_requests/726)
-was submitted on 2 November 2026, separately from the merged 0.3.5 request.
-The [merge-request validation](https://gitlab.com/MEY-26/metadata/-/pipelines/3017057925)
-and [fork validation/build](https://gitlab.com/MEY-26/metadata/-/pipelines/3017053039)
-passed for commit `d21db9b80350eb83829e26d177f7f892c0e72d2f`.
-The request is open, mergeable and has no conflicts; its only changed file is
-this package's metadata, and all four existing version objects are preserved.
-Maintainer review and catalogue refresh are still required. Until accepted,
-install the 0.3.6 ZIP using **Install from File**.
-Published 0.3.5 and older release archives are unchanged.
+Version 0.3.6 is available in the official [PCM catalogue](https://repository.kicad.org/repository.json), along with versions 0.3.2–0.3.5.
+KiCad merged the [0.3.6 metadata update !726](https://gitlab.com/kicad/addons/metadata/-/merge_requests/726) on 3 November 2026.
+Both the [merge-request validation](https://gitlab.com/MEY-26/metadata/-/pipelines/3017057925) and the
+[fork validation/build](https://gitlab.com/MEY-26/metadata/-/pipelines/3017053039) passed.
+The [GitHub release](https://github.com/MEY-26/kicad-layout-clone/releases/tag/v0.3.6) also provides the PCM ZIP for offline installation.
 
 ## Build and verify
 

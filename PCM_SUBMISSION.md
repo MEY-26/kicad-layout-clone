@@ -1,8 +1,8 @@
 # Update Layout Clone to 0.3.6
 
 Submitted as [!726](https://gitlab.com/kicad/addons/metadata/-/merge_requests/726).
-Both merge-request and fork validation/build pipelines passed. Maintainer review
-and catalogue refresh are pending.
+Both validation pipelines passed. KiCad merged the update on 3 November 2026.
+Version 0.3.6 is available through the official PCM catalogue.
 
 Add the 0.3.6 Windows / KiCad 10.0 IPC testing release of
 `com.github.mey-26.kicad-layout-clone`. Preserve all 0.3.5, 0.3.4, 0.3.3 and 0.3.2

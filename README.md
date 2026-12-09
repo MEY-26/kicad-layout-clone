@@ -67,9 +67,8 @@ To build from source, run `python build_pcm.py`; the archive is written to `dist
 4. Open or reopen the PCB Editor and launch **Layout Clone** from its toolbar
    or plugin menu.
 
-Version 0.3.5 is available in the official KiCad PCM catalogue. Version 0.3.6
-has a separate catalogue update; its acceptance and catalogue refresh are pending.
-Install the 0.3.6 ZIP from the release page while waiting. See
+Install **Layout Clone 0.3.6** directly from the official KiCad PCM catalogue.
+The release ZIP is also available for offline installation. See
 [publication status](https://github.com/MEY-26/kicad-layout-clone/blob/main/PUBLISHING.md).
 
 If upgrading from the manually installed `com.sharkesc.layout-clone` build,
